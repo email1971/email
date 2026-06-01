@@ -1,10 +1,24 @@
 
-<h2 class="sr-only">Email checker - verifică individual sau listă de emailuri</h2>
+<h2 class="sr-only">Email checker cu PIN - verifică dacă un email a mai fost folosit</h2>
 
 <style>
-.container { max-width: 580px; margin: 2rem auto; padding: 0 1rem; }
+.container { max-width: 560px; margin: 2rem auto; padding: 0 1rem; }
 .title { font-size: 22px; font-weight: 500; color: var(--color-text-primary); margin: 0 0 0.25rem; }
 .subtitle { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 1.5rem; }
+
+/* PIN screen */
+#pinScreen { text-align: center; padding: 3rem 1rem; }
+#pinScreen .title { text-align: center; }
+#pinScreen .subtitle { text-align: center; }
+.pin-input-wrap { display: flex; justify-content: center; gap: 10px; margin: 1.5rem 0 1rem; }
+.pin-input-wrap input { width: 44px; height: 52px; text-align: center; font-size: 22px; font-weight: 500; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-primary); }
+.pin-input-wrap input:focus { outline: none; border-color: var(--color-border-primary); }
+.pin-error { font-size: 13px; color: #A32D2D; min-height: 18px; margin-bottom: 0.5rem; }
+.btn-main { background: var(--color-text-primary); color: var(--color-background-primary); border: none; border-radius: var(--border-radius-md); padding: 0 24px; font-size: 14px; font-weight: 500; cursor: pointer; height: 38px; }
+.btn-main:hover { opacity: 0.85; }
+
+/* App */
+#appScreen { display: none; }
 .tabs { display: flex; gap: 0; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); width: fit-content; margin-bottom: 1.25rem; overflow: hidden; }
 .tab { padding: 7px 18px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; background: none; color: var(--color-text-secondary); }
 .tab.active { background: var(--color-text-primary); color: var(--color-background-primary); }
@@ -12,12 +26,6 @@
 .panel.active { display: block; }
 .input-row { display: flex; gap: 8px; margin-bottom: 1rem; }
 .input-row input { flex: 1; }
-.btn-main { background: var(--color-text-primary); color: var(--color-background-primary); border: none; border-radius: var(--border-radius-md); padding: 0 20px; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; height: 36px; }
-.btn-main:hover { opacity: 0.85; }
-textarea { width: 100%; box-sizing: border-box; min-height: 120px; resize: vertical; font-family: var(--font-mono); font-size: 13px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 10px 12px; background: var(--color-background-primary); color: var(--color-text-primary); line-height: 1.6; }
-textarea:focus { outline: none; border-color: var(--color-border-primary); }
-.bulk-actions { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 1rem; }
-.bulk-hint { font-size: 12px; color: var(--color-text-secondary); }
 .result-single { border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 1.25rem; display: none; }
 .result-single.used { background: #FCEBEB; border: 0.5px solid #F09595; }
 .result-single.fresh { background: #EAF3DE; border: 0.5px solid #97C459; }
@@ -25,55 +33,59 @@ textarea:focus { outline: none; border-color: var(--color-border-primary); }
 .result-label { font-size: 15px; font-weight: 500; margin: 0 0 4px; }
 .result-single.used .result-label { color: #A32D2D; }
 .result-single.fresh .result-label { color: #3B6D11; }
-.result-single.err .result-label { color: var(--color-text-secondary); }
 .result-detail { font-size: 13px; margin: 0; }
 .result-single.used .result-detail { color: #993535; }
 .result-single.fresh .result-detail { color: #3B6D11; }
+textarea { width: 100%; box-sizing: border-box; min-height: 120px; resize: vertical; font-family: var(--font-mono); font-size: 13px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 10px 12px; background: var(--color-background-primary); color: var(--color-text-primary); line-height: 1.6; }
+textarea:focus { outline: none; border-color: var(--color-border-primary); }
+.bulk-actions { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 1rem; }
+.bulk-hint { font-size: 12px; color: var(--color-text-secondary); }
 .bulk-summary { display: none; margin-bottom: 1rem; }
-.summary-row { display: flex; gap: 8px; margin-bottom: 1rem; }
+.summary-row { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
 .summary-pill { border-radius: 999px; padding: 4px 14px; font-size: 13px; font-weight: 500; }
 .pill-fresh { background: #EAF3DE; color: #3B6D11; }
 .pill-used { background: #FCEBEB; color: #A32D2D; }
 .pill-invalid { background: var(--color-background-secondary); color: var(--color-text-secondary); }
-.bulk-results { display: flex; flex-direction: column; gap: 6px; margin-bottom: 1.5rem; }
+.bulk-results { display: flex; flex-direction: column; gap: 6px; }
 .bulk-item { display: flex; align-items: center; gap: 10px; background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 9px 14px; }
-.bulk-item.fresh { border-color: #97C459; }
-.bulk-item.used { border-color: #F09595; }
-.bulk-item.invalid { opacity: 0.6; }
 .bulk-badge { font-size: 11px; font-weight: 500; border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
 .badge-fresh { background: #EAF3DE; color: #3B6D11; }
 .badge-used { background: #FCEBEB; color: #A32D2D; }
 .badge-invalid { background: var(--color-background-secondary); color: var(--color-text-secondary); }
 .bulk-email { font-size: 13px; color: var(--color-text-primary); flex: 1; word-break: break-all; }
 .bulk-meta { font-size: 12px; color: var(--color-text-secondary); white-space: nowrap; }
-.divider { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin: 1.5rem 0; }
-.stats-row { display: flex; gap: 10px; margin-bottom: 1.5rem; }
+.stats-row { display: flex; gap: 10px; margin: 1.5rem 0 0; }
 .stat-card { flex: 1; background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 0.75rem 1rem; }
 .stat-num { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
 .stat-lbl { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
-.section-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin: 0; }
-.header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
-.btn-clear { background: none; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 5px 12px; font-size: 13px; color: var(--color-text-secondary); cursor: pointer; }
-.btn-clear:hover { background: var(--color-background-secondary); }
-.email-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.email-item { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; }
-.email-addr { font-size: 14px; color: var(--color-text-primary); }
-.email-meta-sm { font-size: 12px; color: var(--color-text-secondary); }
-.btn-del { background: none; border: none; cursor: pointer; color: var(--color-text-secondary); padding: 2px 4px; border-radius: 4px; font-size: 16px; line-height: 1; }
-.btn-del:hover { color: #A32D2D; background: #FCEBEB; }
-.empty-msg { font-size: 14px; color: var(--color-text-secondary); text-align: center; padding: 2rem; background: var(--color-background-secondary); border-radius: var(--border-radius-lg); }
 </style>
 
-<div class="container">
+<!-- PIN Screen -->
+<div id="pinScreen" class="container">
+  <p class="title">🔒 Email Checker</p>
+  <p class="subtitle">Introdu PIN-ul pentru acces.</p>
+  <div class="pin-input-wrap" id="pinBoxes">
+    <input type="password" maxlength="1" inputmode="numeric" id="p0" />
+    <input type="password" maxlength="1" inputmode="numeric" id="p1" />
+    <input type="password" maxlength="1" inputmode="numeric" id="p2" />
+    <input type="password" maxlength="1" inputmode="numeric" id="p3" />
+    <input type="password" maxlength="1" inputmode="numeric" id="p4" />
+    <input type="password" maxlength="1" inputmode="numeric" id="p5" />
+  </div>
+  <div class="pin-error" id="pinError"></div>
+  <button class="btn-main" onclick="checkPin()">Intră</button>
+</div>
+
+<!-- App Screen -->
+<div id="appScreen" class="container">
   <p class="title">Email Checker</p>
-  <p class="subtitle">Verifică un email sau bagă o listă întreagă dintr-o dată.</p>
+  <p class="subtitle">Verifică un email sau o listă întreagă.</p>
 
   <div class="tabs">
     <button class="tab active" onclick="switchTab('single')">Un email</button>
     <button class="tab" onclick="switchTab('bulk')">Listă (bulk)</button>
   </div>
 
-  <!-- Single -->
   <div class="panel active" id="panel-single">
     <div class="input-row">
       <input type="email" id="emailInput" placeholder="exemplu@email.com" />
@@ -85,7 +97,6 @@ textarea:focus { outline: none; border-color: var(--color-border-primary); }
     </div>
   </div>
 
-  <!-- Bulk -->
   <div class="panel" id="panel-bulk">
     <textarea id="bulkInput" placeholder="Bagă emailurile, unul pe linie:&#10;ion@gmail.com&#10;maria@yahoo.ro&#10;andrei@outlook.com"></textarea>
     <div class="bulk-actions">
@@ -98,8 +109,6 @@ textarea:focus { outline: none; border-color: var(--color-border-primary); }
     </div>
   </div>
 
-  <hr class="divider">
-
   <div class="stats-row">
     <div class="stat-card">
       <div class="stat-num" id="statTotal">0</div>
@@ -110,15 +119,10 @@ textarea:focus { outline: none; border-color: var(--color-border-primary); }
       <div class="stat-lbl">verificări totale</div>
     </div>
   </div>
-
-  <div class="header-row">
-    <span class="section-title">Lista salvată</span>
-    <button class="btn-clear" onclick="clearAll()">Șterge tot</button>
-  </div>
-  <ul class="email-list" id="emailList"></ul>
 </div>
 
 <script>
+const PIN = '147258';
 const KEY_EMAILS = 'ec_emails';
 const KEY_CHECKS = 'ec_checks';
 
@@ -129,10 +133,40 @@ function incChecks(n) { localStorage.setItem(KEY_CHECKS, getChecks() + n); }
 function isValid(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim()); }
 function formatDate(ts) { return new Date(ts).toLocaleDateString('ro-RO', { day:'2-digit', month:'short', year:'numeric' }); }
 
+// PIN auto-advance
+for (let i = 0; i < 6; i++) {
+  const el = document.getElementById('p' + i);
+  el.addEventListener('input', () => {
+    if (el.value.length === 1 && i < 5) document.getElementById('p' + (i+1)).focus();
+    if (i === 5 && el.value.length === 1) checkPin();
+  });
+  el.addEventListener('keydown', e => {
+    if (e.key === 'Backspace' && el.value === '' && i > 0) document.getElementById('p' + (i-1)).focus();
+  });
+}
+
+function checkPin() {
+  const entered = Array.from({length:6}, (_,i) => document.getElementById('p'+i).value).join('');
+  if (entered === PIN) {
+    document.getElementById('pinScreen').style.display = 'none';
+    document.getElementById('appScreen').style.display = 'block';
+    updateStats();
+  } else {
+    document.getElementById('pinError').textContent = 'PIN greșit, încearcă din nou.';
+    for (let i = 0; i < 6; i++) document.getElementById('p'+i).value = '';
+    document.getElementById('p0').focus();
+  }
+}
+
 function switchTab(tab) {
   document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', (i===0&&tab==='single')||(i===1&&tab==='bulk')));
   document.getElementById('panel-single').classList.toggle('active', tab==='single');
   document.getElementById('panel-bulk').classList.toggle('active', tab==='bulk');
+}
+
+function updateStats() {
+  document.getElementById('statTotal').textContent = load().length;
+  document.getElementById('statChecked').textContent = getChecks();
 }
 
 function checkSingle() {
@@ -141,7 +175,6 @@ function checkSingle() {
   const box = document.getElementById('resultBox');
   const lbl = document.getElementById('resultLabel');
   const det = document.getElementById('resultDetail');
-
   if (!val) { input.focus(); return; }
   if (!isValid(val)) {
     box.className = 'result-single err';
@@ -157,40 +190,33 @@ function checkSingle() {
     save(list);
     box.className = 'result-single used';
     lbl.textContent = '⚠ Deja folosit!';
-    det.textContent = `"${val}" a fost salvat pe ${formatDate(list[idx].ts)}, verificat de ${list[idx].count} ori.`;
+    det.textContent = `"${val}" — salvat pe ${formatDate(list[idx].ts)}, verificat de ${list[idx].count} ori.`;
   } else {
     list.unshift({ email: val, ts: Date.now(), count: 1 });
     save(list);
     box.className = 'result-single fresh';
     lbl.textContent = '✓ Fresh — nu a mai fost folosit!';
-    det.textContent = `"${val}" a fost salvat acum în lista ta.`;
+    det.textContent = `"${val}" — salvat acum pentru prima dată.`;
   }
   box.style.display = 'block';
   input.value = '';
-  renderList();
+  updateStats();
 }
 
 function checkBulk() {
   const raw = document.getElementById('bulkInput').value;
   const lines = raw.split(/\n/).map(l => l.trim().toLowerCase()).filter(l => l.length > 0);
   if (lines.length === 0) return;
-
   const list = load();
   const results = [];
   let freshCount = 0, usedCount = 0, invalidCount = 0;
-
   const seen = new Set();
   lines.forEach(val => {
-    if (!isValid(val)) {
-      results.push({ email: val, status: 'invalid' });
-      invalidCount++;
-      return;
-    }
+    if (!isValid(val)) { results.push({ email: val, status: 'invalid' }); invalidCount++; return; }
     const idx = list.findIndex(x => x.email === val);
-    const duplicate = seen.has(val);
-    if (idx !== -1 || duplicate) {
-      if (idx !== -1) { list[idx].count++; }
-      results.push({ email: val, status: 'used', meta: idx !== -1 ? `salvat din ${formatDate(list[idx].ts)}` : 'duplicat în listă' });
+    if (idx !== -1 || seen.has(val)) {
+      if (idx !== -1) list[idx].count++;
+      results.push({ email: val, status: 'used', meta: idx !== -1 ? `din ${formatDate(list[idx].ts)}` : 'duplicat' });
       usedCount++;
     } else {
       list.unshift({ email: val, ts: Date.now(), count: 1 });
@@ -199,70 +225,26 @@ function checkBulk() {
       seen.add(val);
     }
   });
-
   incChecks(lines.length);
   save(list);
-
-  const summary = document.getElementById('bulkSummary');
-  const pills = document.getElementById('summaryPills');
-  const resultsEl = document.getElementById('bulkResults');
-
-  pills.innerHTML = `
+  document.getElementById('summaryPills').innerHTML = `
     ${freshCount > 0 ? `<span class="summary-pill pill-fresh">✓ ${freshCount} fresh</span>` : ''}
     ${usedCount > 0 ? `<span class="summary-pill pill-used">⚠ ${usedCount} folosit${usedCount>1?'e':''}</span>` : ''}
     ${invalidCount > 0 ? `<span class="summary-pill pill-invalid">${invalidCount} invalid${invalidCount>1?'e':''}</span>` : ''}
   `;
-
-  resultsEl.innerHTML = results.map(r => `
-    <div class="bulk-item ${r.status}">
+  document.getElementById('bulkResults').innerHTML = results.map(r => `
+    <div class="bulk-item">
       <span class="bulk-email">${r.email}</span>
-      ${r.status === 'fresh' ? `<span class="bulk-badge badge-fresh">✓ fresh</span>` : ''}
-      ${r.status === 'used' ? `<span class="bulk-badge badge-used">⚠ folosit</span><span class="bulk-meta">${r.meta||''}</span>` : ''}
-      ${r.status === 'invalid' ? `<span class="bulk-badge badge-invalid">invalid</span>` : ''}
+      ${r.status==='fresh' ? `<span class="bulk-badge badge-fresh">✓ fresh</span>` : ''}
+      ${r.status==='used' ? `<span class="bulk-badge badge-used">⚠ folosit</span><span class="bulk-meta">${r.meta||''}</span>` : ''}
+      ${r.status==='invalid' ? `<span class="bulk-badge badge-invalid">invalid</span>` : ''}
     </div>
   `).join('');
-
-  summary.style.display = 'block';
+  document.getElementById('bulkSummary').style.display = 'block';
   document.getElementById('bulkInput').value = '';
-  renderList();
+  updateStats();
 }
 
-function renderList() {
-  const list = load();
-  document.getElementById('statTotal').textContent = list.length;
-  document.getElementById('statChecked').textContent = getChecks();
-  const ul = document.getElementById('emailList');
-  if (list.length === 0) {
-    ul.innerHTML = '<div class="empty-msg">Nicio adresă salvată încă.</div>';
-    return;
-  }
-  ul.innerHTML = list.map((item, i) => `
-    <li class="email-item">
-      <div>
-        <div class="email-addr">${item.email}</div>
-        <div class="email-meta-sm">adăugat ${formatDate(item.ts)} · verificat de ${item.count} ori</div>
-      </div>
-      <button class="btn-del" onclick="deleteEmail(${i})" aria-label="Șterge"><i class="ti ti-x" aria-hidden="true"></i></button>
-    </li>
-  `).join('');
-}
-
-function deleteEmail(i) {
-  const list = load();
-  list.splice(i, 1);
-  save(list);
-  renderList();
-}
-
-function clearAll() {
-  if (confirm('Ștergi toate emailurile salvate?')) {
-    localStorage.removeItem(KEY_EMAILS);
-    document.getElementById('resultBox').style.display = 'none';
-    document.getElementById('bulkSummary').style.display = 'none';
-    renderList();
-  }
-}
-
-document.getElementById('emailInput').addEventListener('keydown', e => { if (e.key === 'Enter') checkSingle(); });
-renderList();
+document.getElementById('emailInput')?.addEventListener('keydown', e => { if (e.key === 'Enter') checkSingle(); });
+document.getElementById('p0').focus();
 </script>
